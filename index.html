@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Acumulação</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0b0f1a;
+    --surface: #131929;
+    --border: #1e2d45;
+    --accent: #00d4aa;
+    --accent2: #3b82f6;
+    --gold: #f59e0b;
+    --text: #e8edf5;
+    --muted: #6b7fa3;
+    --green: #4ade80;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 20px 12px 48px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  header h1 {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    margin-top: 3px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── SECTION LABEL ── */
+  .sec-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── INPUT GRID: 2 columns ── */
+  .input-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .input-grid .full { grid-column: 1 / -1; }
+
+  .field label {
+    display: block;
+    font-size: 0.62rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.03em;
+  }
+
+  .input-wrap { position: relative; display: flex; align-items: center; }
+
+  .prefix {
+    position: absolute;
+    left: 9px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .suffix {
+    position: absolute;
+    right: 7px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    padding: 10px 38px 10px 28px;
+    outline: none;
+    transition: border-color 0.18s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus { border-color: var(--accent); }
+
+  /* ── RATES ROW ── */
+  .rates-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  /* ── SUMMARY CARDS ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .card.hero {
+    grid-column: 1 / -1;
+    border-color: rgba(0,212,170,0.3);
+    background: linear-gradient(135deg,rgba(0,212,170,0.07),rgba(59,130,246,0.04));
+    padding: 14px 16px;
+  }
+
+  .card-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .card-main {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .card.hero .card-main { font-size: 1.7rem; color: var(--accent); }
+
+  .card-brl {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--gold);
+    margin-top: 3px;
+  }
+
+  .card-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .card-gain {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--green);
+    margin-top: 4px;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .table-title {
+    padding: 10px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-scroll { overflow-x: auto; max-height: 320px; overflow-y: auto; }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    padding: 8px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: right;
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    white-space: nowrap;
+  }
+
+  thead th:first-child { text-align: center; }
+
+  tbody td {
+    padding: 8px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    text-align: right;
+    border-top: 1px solid var(--border);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  tbody td:first-child { text-align: center; color: var(--muted); font-size: 0.65rem; }
+  tbody tr:hover td { background: rgba(0,212,170,0.04); }
+
+  .cell-aud { color: var(--accent); }
+  .cell-brl { color: var(--gold); }
+  .cell-muted { color: var(--muted); }
+  .cell-green { color: var(--green); }
+
+  .toggle-card {
+    cursor: pointer;
+    border-color: rgba(245,158,11,0.35);
+    background: rgba(245,158,11,0.07);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: background 0.2s, border-color 0.2s;
+    user-select: none;
+  }
+
+  .toggle-card.off {
+    border-color: var(--border);
+    background: var(--surface);
+  }
+
+  .toggle-icon {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin: 4px 0 2px;
+    transition: color 0.2s;
+  }
+
+  .toggle-card.off .toggle-icon { color: var(--muted); }
+
+  .toggle-status {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    transition: color 0.2s;
+  }
+
+  .toggle-card.off .toggle-status { color: var(--muted); }
+
+  .bar-bg { background: var(--border); border-radius: 99px; height: 3px; width: 36px; overflow: hidden; display: inline-block; }
+  .bar-fill { background: linear-gradient(90deg, var(--accent), var(--accent2)); height: 3px; border-radius: 99px; }
+
+  .table-scroll::-webkit-scrollbar { width: 3px; height: 3px; }
+  .table-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Acumulação</h1>
+  <p>AUD · BRL — Patrimônio no tempo</p>
+</header>
+
+<!-- INPUTS -->
+<div class="sec-label">Parâmetros</div>
+<div class="input-grid">
+  <div class="field">
+    <label>Inicial (A$)</label>
+    <div class="input-wrap">
+      <span class="prefix">A$</span>
+      <input type="number" id="inicial" value="40000" min="0" step="100">
+    </div>
+  </div>
+  <div class="field">
+    <label>Aporte/mês (A$)</label>
+    <div class="input-wrap">
+      <span class="prefix">A$</span>
+      <input type="number" id="aporte" value="4000" min="0" step="50">
+    </div>
+  </div>
+  <div class="field">
+    <label>Rendimento a.a.</label>
+    <div class="input-wrap">
+      <span class="prefix">%</span>
+      <input type="number" id="rendimento" value="14" min="0" max="100" step="0.5">
+    </div>
+  </div>
+  <div class="field">
+    <label>Prazo (anos)</label>
+    <div class="input-wrap">
+      <input type="number" id="anos" value="20" min="1" max="60" step="1" style="padding-left:10px">
+      <span class="suffix">anos</span>
+    </div>
+  </div>
+</div>
+
+<div class="sec-label">Câmbio</div>
+<div class="rates-grid">
+  <div class="field">
+    <label>AUD → BRL</label>
+    <div class="input-wrap">
+      <span class="prefix">×</span>
+      <input type="number" id="taxa-brl" value="3.50" min="0.01" step="0.05">
+    </div>
+    <div class="hint">1 A$ = <span id="prev-brl">3.50</span> R$</div>
+  </div>
+  <div class="field">
+    <label>A$ em R$</label>
+    <div class="input-wrap">
+      <span class="prefix">A$</span>
+      <input type="number" id="conv-aud" value="1000" min="0" step="100">
+    </div>
+    <div class="hint">= R$ <span id="conv-result">3.500,00</span></div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="sec-label">Resultado</div>
+<div class="cards-grid">
+  <div class="card hero">
+    <div class="card-label">Total acumulado</div>
+    <div class="card-main" id="res-total">—</div>
+    <div class="card-brl" id="res-total-brl">—</div>
+    <div class="card-gain" id="res-gain">—</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Total investido</div>
+    <div class="card-main" id="res-investido" style="font-size:1.1rem">—</div>
+    <div class="card-brl" id="res-investido-brl">—</div>
+  </div>
+  <div class="card">
+    <div class="card-label">Rendimento</div>
+    <div class="card-main" id="res-lucro" style="font-size:1.1rem;color:var(--green)">—</div>
+    <div class="card-brl" id="res-lucro-brl">—</div>
+  </div>
+  <div class="card" style="position:relative">
+    <div class="card-label">Prazo</div>
+    <div class="card-main" id="res-anos" style="font-size:1.3rem;color:var(--accent2)">—</div>
+    <div class="card-sub" id="res-aporte">—</div>
+  </div>
+  <div class="card toggle-card" id="toggle-brl" onclick="toggleBRL()">
+    <div class="card-label">Patrim. R$</div>
+    <div class="toggle-icon">R$</div>
+    <div class="toggle-status" id="toggle-status">visível</div>
+  </div>
+</div>
+
+<!-- TABLE -->
+<div class="table-wrap">
+  <div class="table-title">Evolução anual</div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Ano</th>
+          <th>Patrim. (A$)</th>
+          <th class="col-brl">Patrim. (R$)</th>
+          <th>Aportado</th>
+          <th>Rendimento acum.</th>
+          <th>Rend./mês A$</th>
+          <th>Rend./mês R$</th>
+          <th>Rend./ano A$</th>
+          <th>Rend./ano R$</th>
+        </tr>
+      </thead>
+      <tbody id="tabela"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fAUD = v => 'A$\u00A0' + v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fBRL = v => 'R$\u00A0' + v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+  function calc() {
+    const inicial  = parseFloat($('inicial').value)    || 0;
+    const aporte   = parseFloat($('aporte').value)     || 0;
+    const taxaR    = (parseFloat($('rendimento').value)|| 0) / 100;
+    const anos     = parseInt($('anos').value)         || 1;
+    const taxaBRL  = parseFloat($('taxa-brl').value)   || 3.50;
+    const convAUD  = parseFloat($('conv-aud').value)   || 0;
+
+    $('prev-brl').textContent   = taxaBRL.toFixed(2);
+    $('conv-result').textContent = (convAUD * taxaBRL).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+    const mensal = taxaR / 12;
+    let saldo = inicial;
+    const rows = [];
+    let maxSaldo = 0;
+
+    for (let a = 1; a <= anos; a++) {
+      let rendAno = 0;
+      for (let m = 0; m < 12; m++) {
+        const r = saldo * mensal;
+        rendAno += r;
+        saldo += r + aporte;
+      }
+      const aportes = inicial + aporte * 12 * a;
+      rows.push({ ano: a, aportes, saldo, rendAno });
+      if (saldo > maxSaldo) maxSaldo = saldo;
+    }
+
+    const final    = rows[rows.length - 1].saldo;
+    const investido = rows[rows.length - 1].aportes;
+    const lucro    = final - investido;
+    const pct      = investido > 0 ? ((lucro / investido)*100).toFixed(1) : '0.0';
+
+    $('res-total').textContent       = fAUD(final);
+    $('res-total-brl').textContent   = fBRL(final * taxaBRL);
+    $('res-gain').textContent        = `+${pct}% sobre o investido`;
+    $('res-investido').textContent   = fAUD(investido);
+    $('res-investido-brl').textContent = fBRL(investido * taxaBRL);
+    $('res-lucro').textContent       = fAUD(lucro);
+    $('res-lucro-brl').textContent   = fBRL(lucro * taxaBRL);
+    $('res-anos').textContent        = anos + (anos===1?' ano':' anos');
+    $('res-aporte').textContent      = fAUD(aporte) + '/mês';
+
+    const tbody = $('tabela');
+    tbody.innerHTML = '';
+    rows.forEach(r => {
+      const rendMesAUD = r.saldo * (taxaR / 12);
+      const rendMesBRL = rendMesAUD * taxaBRL;
+      const rendAnoAUD = r.saldo * taxaR;
+      const rendAnoBRL = rendAnoAUD * taxaBRL;
+      const rendAcum   = r.saldo - r.aportes;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${r.ano}</td>
+        <td class="cell-aud">${fAUD(r.saldo)}</td>
+        <td class="cell-brl col-brl">${fBRL(r.saldo * taxaBRL)}</td>
+        <td class="cell-muted">${fAUD(r.aportes)}</td>
+        <td class="cell-green">${fAUD(rendAcum)}</td>
+        <td class="cell-aud">${fAUD(rendMesAUD)}</td>
+        <td class="cell-brl">${fBRL(rendMesBRL)}</td>
+        <td class="cell-aud">${fAUD(rendAnoAUD)}</td>
+        <td class="cell-brl">${fBRL(rendAnoBRL)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  ['inicial','aporte','rendimento','anos','taxa-brl','conv-aud']
+    .forEach(id => $(id).addEventListener('input', calc));
+
+  let brlVisible = true;
+  function toggleBRL() {
+    brlVisible = !brlVisible;
+    const card = $('toggle-brl');
+    const cols = document.querySelectorAll('.col-brl');
+    cols.forEach(el => el.style.display = brlVisible ? '' : 'none');
+    card.classList.toggle('off', !brlVisible);
+    $('toggle-status').textContent = brlVisible ? 'visível' : 'oculto';
+  }
+
+  calc();
+</script>
+</body>
+</html>
